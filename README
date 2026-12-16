@@ -1,0 +1,14 @@
+Classic seperation-alignment-cohesion boid algorithm, implemented in C, rendered to the terminal
+
+Now featuring the latest and greatest in graphics technology: Arrows! Now, instead of a boring O, your boids will point in the direction of their velocity vector!
+
+Note, this is a personal fun afternoon project, and hence it:
+-Only compiles on POSIX systems
+-Doesn't really check params, segfaults if you look at it the wrong way
+-Inefficient
+
+For that last point, I plan on using CUDA to get my GPU to calculate boids. Dividing into cells and trying to avoid the sqrt are also optimizations I want to look into, but for now I want to mess around with CUDA.
+
+For more resources on boids, I recommend these:
+https://eater.net/boids
+http://www.kfish.org/boids/pseudocode.html
