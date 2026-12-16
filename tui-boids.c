@@ -30,8 +30,20 @@ typedef struct{
 
 typedef struct{
 	uint16_t cols, rows;
-	char *buf;
+	char (*buf)[4];	// hack to get fancy UTF-8 arrows
 } term_t;
+
+const char arrows[8][4] = 
+{
+	"→",
+    "↘",
+    "↓",
+    "↙",
+    "←",
+    "↖",
+    "↑",
+    "↗"
+};
 
 
 float float_rand(){
@@ -42,24 +54,46 @@ float rand_range(float min, float max){
 	return min + float_rand() * (max - min);
 }
 
-void term_clear(term_t *t){
-	memset(t->buf, ' ', t->cols * t->rows);
+char *get_boid_char(boid_t *boid){
+
+	float angle = atan2(boid->vy, boid->vx);
+	float shifted = angle + (float)(M_PI / 8.0f);
+	if(shifted < 0.0f) shifted += (float)(2.0f * M_PI);
+
+	int sector = (int)(shifted / (float)(M_PI / 4.0f)) % 8;
+
+	return arrows[sector];
+
 }
 
-void term_draw(term_t *t, uint16_t col, uint16_t row, char c){
-	t->buf[row * t->cols + col] = c;
+void term_clear(term_t *t){
+
+	size_t total = t->cols * t->rows;
+	for(size_t i = 0; i < total; i++){
+		t->buf[i][0] = ' ';
+		t->buf[i][1] = '\0';		
+	}
+
+}
+
+void term_draw(term_t *t, uint16_t col, uint16_t row, char *glyph){
+
+	char *cell = t->buf[row * t->cols + col];
+	memcpy(cell, glyph, 3);
+	cell[3] = '\0';
+
 }
 
 void term_render(term_t *t){
 
 	printf("\033[H");	// move cursor to topleft
 
-	for(int r = 0; r < t->rows; r++){
-
-		fwrite(&t->buf[r * t->cols], 1, t->cols, stdout);
+	for(uint16_t r = 0; r < t->rows; r++){
+		for(uint16_t c = 0; c < t->cols; c++){
+			fputs(t->buf[r * t->cols + c], stdout);
+		}
 		if(r < t->rows - 1) putchar('\n');
-
-	}
+	}	
 
 	fflush(stdout);
 
@@ -229,7 +263,7 @@ void world_render(world_t *world, term_t *term){
 		int col = (int)b->px;
 		int row = (int)(b->py / 2);		// eeh, same code twice, prob make termspace <-> worldspace funcs
 
-		term_draw(term, col, row, 'o');
+		term_draw(term, col, row, get_boid_char(b));
 
 	}
 
@@ -248,10 +282,10 @@ int main(){
 	term_t term;
 	term.cols = w.ws_col;
 	term.rows = w.ws_row;
-	term.buf = malloc(term.cols * term.rows);
+	term.buf = malloc(term.cols * term.rows * sizeof(*term.buf));
 
 	world_t world;
-	world_init(&world, term.rows, term.cols, 0.2f);
+	world_init(&world, term.rows, term.cols, 0.3f);
 
 	const float target_fps = 30.0f;
 	const float dt = 1.0f / target_fps;
