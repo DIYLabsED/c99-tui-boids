@@ -30,7 +30,7 @@ typedef struct{
 
 typedef struct{
 	uint16_t cols, rows;
-	char (*buf)[4];	// hack to get fancy UTF-8 arrows
+	char (*buf)[16];	// hack to get fancy UTF-8 arrows
 } term_t;
 
 const char arrows[8][4] = 
@@ -79,8 +79,7 @@ void term_clear(term_t *t){
 void term_draw(term_t *t, uint16_t col, uint16_t row, char *glyph){
 
 	char *cell = t->buf[row * t->cols + col];
-	memcpy(cell, glyph, 3);
-	cell[3] = '\0';
+	snprintf(cell, sizeof(t->buf[0]), "%s", glyph);
 
 }
 
@@ -259,11 +258,20 @@ void world_render(world_t *world, term_t *term){
 	for(uint32_t i = 0; i < world->num_boids; i++){
 
 		boid_t *b = &world->boids[i];
-
 		int col = (int)b->px;
-		int row = (int)(b->py / 2);		// eeh, same code twice, prob make termspace <-> worldspace funcs
-
+		int row = (int)(b->py / 2);
 		term_draw(term, col, row, get_boid_char(b));
+
+	}
+
+	if(world->num_boids > 0){
+
+		boid_t *last = &world->boids[world->num_boids - 1];
+		int col = (int)last->px;
+		int row = (int)(last->py / 2);
+		char colored[16];
+		snprintf(colored, sizeof(colored), "\033[7m%s\033[0m", get_boid_char(last));
+		term_draw(term, col, row, colored);
 
 	}
 
