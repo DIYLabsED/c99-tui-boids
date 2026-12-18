@@ -1,5 +1,7 @@
 Classic seperation-alignment-cohesion boid algorithm, implemented in C, rendered to the terminal
 
+Compile with `gcc tui-boids.c -lm -o tui-boids`
+
 Now featuring the latest and greatest in graphics technology: Arrows! Now, instead of a boring O, your boids will point in the direction of their velocity vector!
 
 Note, this is a personal fun afternoon project, and hence it:
@@ -12,3 +14,10 @@ For that last point, I plan on using CUDA to get my GPU to calculate boids. Divi
 For more resources on boids, I recommend these:
 https://eater.net/boids
 http://www.kfish.org/boids/pseudocode.html
+
+TODO for me:
+-Update to CUDA
+-Neighborhood-based optimization, sqrt optimization
+-Multiple species, rendered as distinct colors, avoid each other
+-A target system, to have boids aggresively target a certain spot(s)
+	:Can be extended to display text, or as a music visualizer, pulsing the flock based on amplitude
