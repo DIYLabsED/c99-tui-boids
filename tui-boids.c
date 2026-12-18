@@ -121,14 +121,14 @@ void world_update(world_t *world, float dt){
 
 	const float neighbor_radius = 4.0f;
 	const float personal_space = 2.0f;
-	const float min_speed = 6.0f;
-	const float max_speed = 18.0f;
-	const float edge_margin = 6.0f;
+	const float min_speed = 20.0f;
+	const float max_speed = 30.0f;
+	const float edge_margin = 30.0f;
 
 	const float seperation_weight = 16.0f;
 	const float alignment_weight = 5.0f;
-	const float cohesion_weight = 2.0f;
-	const float edge_weight = 35.0f;
+	const float cohesion_weight = 1.5f;
+	const float edge_weight = 100.0f;
 
 	const float dont_div_by_zero = 0.0001f;
 
